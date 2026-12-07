@@ -8,12 +8,21 @@ AS86	=/home/slycooper/Desktop/Github/lnx/dev86/installation/bin/as86 -a -0
 CC86	=/home/slycooper/Desktop/Github/lnx/dev86/installation/bin/bcc -0
 LD86	=/home/slycooper/Desktop/Github/lnx/dev86/installation/bin/ld86 -s -0
 
-AS	=/home/slycooper/Desktop/Github/lnx/gas-1.38/installation/gas
-LD	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubin/ld
-LDFLAGS	=-M
-GCCLIB	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/lib/gcc-
-CC	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/bin/gcc -B$(GCCLIB)
-CFLAGS	= -g -Wall -O -fstrength-reduce -fomit-frame-pointer -fcombine-regs
+#AS	=/home/slycooper/Desktop/Github/lnx/gas-1.38/installation/gas
+#LD	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubin/ld
+#LDFLAGS	=-M
+#GCCLIB	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/lib/gcc-
+#CC	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/bin/gcc -B$(GCCLIB)
+AS	= as --32
+LD	= ld
+LDFLAGS	= -m elf_i386 --allow-multiple-definition -Ttext 0 -e startup_32
+CC	= gcc
+CFLAGS	= -m32 -march=i386\
+	  -std=gnu89 -ffreestanding\
+	  -nostdinc -fno-pic -fno-pie\
+	  -fno-stack-protector -fno-builtin\
+	  -fcommon -fomit-frame-pointer -O
+
 CPP	=$(CC) -E -nostdinc -Iinclude
 HOSTCC = gcc -m32
 
@@ -33,6 +42,7 @@ all:	Image
 
 Image: boot/boot tools/system tools/build
 	tools/build boot/boot tools/system > Image
+	truncate -s 1440K Image 
 	sync
 
 tools/build: tools/build.c

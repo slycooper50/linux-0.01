@@ -7,13 +7,23 @@
 #
 
 AR	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubin/ar
-AS	=/home/slycooper/Desktop/Github/lnx/gas-1.38/installation/gas
-LD	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubin/ld
-GCCLIB	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/lib/gcc-
-CC	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/bin/gcc -B$(GCCLIB)
-CFLAGS	=-g -Wall -O -fstrength-reduce -fomit-frame-pointer -fcombine-regs \
-	-finline-functions -nostdinc -I../include
+#AS	=/home/slycooper/Desktop/Github/lnx/gas-1.38/installation/gas
+#LD	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubin/ld
+#GCCLIB	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/lib/gcc-
+#CC	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/bin/gcc -B$(GCCLIB)
+#CFLAGS	= -Wall -O -fstrength-reduce -fomit-frame-pointer -fcombine-regs \
+#	-finline-functions -nostdinc -I../include
 CPP	=$(CC) -E -nostdinc -I../include
+
+AS	= as --32
+LD	= ld
+LDFLAGS	= -m elf_i386 --allow-multiple-definition -Ttext 0 -e startup_32
+CC	= gcc
+CFLAGS	= -m32 -march=i386\
+	  -std=gnu89 -ffreestanding\
+	  -nostdinc -fno-pic -fno-pie\
+	  -fno-stack-protector -fno-builtin\
+	  -fcommon -O\
 
 .c.s:
 	$(CC) $(CFLAGS) \

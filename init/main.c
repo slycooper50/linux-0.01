@@ -14,10 +14,10 @@
  * won't be any messing with the stack from main(), but we define
  * some others too.
  */
-static inline _syscall0(int,fork)
-static inline _syscall0(int,pause)
-static inline _syscall0(int,setup)
-static inline _syscall0(int,sync)
+extern inline _syscall0(int,fork)
+extern inline _syscall0(int,pause)
+extern inline _syscall0(int,setup)
+extern inline _syscall0(int,sync)
 
 #include <linux/tty.h>
 #include <linux/sched.h>
@@ -40,6 +40,7 @@ extern void init(void);
 extern void hd_init(void);
 extern long kernel_mktime(struct tm * tm);
 extern long startup_time;
+static void kprint(const char *str);
 
 /*
  * Yeah, yeah, it's ugly, but I cannot find how to do this correctly
@@ -144,4 +145,14 @@ void init(void)
 	printf("child %d died with code %04x\n",j,i);
 	sync();
 	_exit(0);	/* NOTE! _exit, not exit() */
+}
+
+void kprint(const char *str) {
+    volatile unsigned short *vga = (volatile unsigned short *)0xB8000;
+    unsigned short color = 0x0C00; 
+    int i;
+
+    for (i = 0; str[i] != '\0'; i++) {
+        vga[i] = color | (unsigned char)str[i];
+    }
 }

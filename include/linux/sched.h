@@ -171,7 +171,7 @@ __asm__("cmpl %%ecx,_current\n\t" \
 	"je 1f\n\t" \
 	"xchgl %%ecx,_current\n\t" \
 	"movw %%dx,%1\n\t" \
-	"ljmp %0\n\t" \
+	"ljmp *%0\n\t" \
 	"cmpl %%ecx,%2\n\t" \
 	"jne 1f\n\t" \
 	"clts\n" \
@@ -187,11 +187,10 @@ __asm__("movw %%dx,%0\n\t" \
 	"rorl $16,%%edx\n\t" \
 	"movb %%dl,%1\n\t" \
 	"movb %%dh,%2" \
-	::"m" (*((addr)+2)), \
-	  "m" (*((addr)+4)), \
-	  "m" (*((addr)+7)), \
-	  "d" (base) \
-	:"dx")
+	: "=m" (*((addr)+2)), \
+	  "=m" (*((addr)+4)), \
+	  "=m" (*((addr)+7)), \
+	  "+d" (base))
 
 #define _set_limit(addr,limit) \
 __asm__("movw %%dx,%0\n\t" \
@@ -200,10 +199,9 @@ __asm__("movw %%dx,%0\n\t" \
 	"andb $0xf0,%%dh\n\t" \
 	"orb %%dh,%%dl\n\t" \
 	"movb %%dl,%1" \
-	::"m" (*(addr)), \
-	  "m" (*((addr)+6)), \
-	  "d" (limit) \
-	:"dx")
+	: "=m" (*(addr)), \
+	  "+m" (*((addr)+6)), \
+	  "+d" (limit))
 
 #define set_base(ldt,base) _set_base( ((char *)&(ldt)) , base )
 #define set_limit(ldt,limit) _set_limit( ((char *)&(ldt)) , (limit-1)>>12 )
