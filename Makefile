@@ -15,12 +15,13 @@ LD86	=/home/slycooper/Desktop/Github/lnx/dev86/installation/bin/ld86 -s -0
 #CC	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/bin/gcc -B$(GCCLIB)
 AS	= as --32
 LD	= ld
-LDFLAGS	= -m elf_i386 --allow-multiple-definition -Ttext 0 -e startup_32
+LDFLAGS	= -m elf_i386 -Ttext 0 -e startup_32
 CC	= gcc
 CFLAGS	= -m32 -march=i386\
 	  -std=gnu89 -ffreestanding\
 	  -nostdinc -fno-pic -fno-pie\
 	  -fno-stack-protector -fno-builtin\
+	  -fleading-underscore\
 	  -fcommon -fomit-frame-pointer -O
 
 CPP	=$(CC) -E -nostdinc -Iinclude

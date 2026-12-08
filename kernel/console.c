@@ -33,11 +33,11 @@ static unsigned long scr_end=SCREEN_START+LINES*COLUMNS*2;
 static unsigned long pos;
 static unsigned long x,y;
 static unsigned long top=0,bottom=LINES;
-static unsigned long lines=LINES,columns=COLUMNS;
+unsigned long lines=LINES,columns=COLUMNS;
 static unsigned long state=0;
 static unsigned long npar,par[NPAR];
 static unsigned long ques=0;
-static unsigned char attr=0x07;
+unsigned char attr=0x07;
 
 /*
  * this is what the terminal answers to a ESC-Z or csi0c
@@ -74,14 +74,14 @@ static void scrup(void)
 			__asm__("cld\n\t"
 				"rep\n\t"
 				"movsl\n\t"
-				"movl _columns,%1\n\t"
+				"movl _columns,%0\n\t"
 				"rep\n\t"
 				"stosw"
-				::"a" (0x0720),
-				"c" ((lines-1)*columns>>1),
-				"D" (SCREEN_START),
-				"S" (origin)
-				:"cx","di","si");
+				:"+c" ((int){(lines-1)*columns>>1}),
+				"+D" ((long){SCREEN_START}),
+				"+S" (origin)
+				:"a" (0x0720)
+				:"memory");
 			scr_end -= origin-SCREEN_START;
 			pos -= origin-SCREEN_START;
 			origin = SCREEN_START;
@@ -89,10 +89,10 @@ static void scrup(void)
 			__asm__("cld\n\t"
 				"rep\n\t"
 				"stosl"
-				::"a" (0x07200720),
-				"c" (columns>>1),
-				"D" (scr_end-(columns<<1))
-				:"cx","di");
+				:"+c" ((int){columns>>1}),
+				"+D" ((long){scr_end-(columns<<1)})
+				:"a" (0x07200720)
+				:"memory");
 		}
 		set_origin();
 	} else {
@@ -102,11 +102,11 @@ static void scrup(void)
 			"movl _columns,%%ecx\n\t"
 			"rep\n\t"
 			"stosw"
-			::"a" (0x0720),
-			"c" ((bottom-top-1)*columns>>1),
-			"D" (origin+(columns<<1)*top),
-			"S" (origin+(columns<<1)*(top+1))
-			:"cx","di","si");
+			:"+c" ((int){(bottom-top-1)*columns>>1}),
+			"+D" ((long){origin+(columns<<1)*top}),
+			"+S" ((long){origin+(columns<<1)*(top+1)})
+			:"a" (0x0720)
+			:"memory");
 	}
 }
 
@@ -118,12 +118,13 @@ static void scrdown(void)
 		"addl $2,%%edi\n\t"	/* %edi has been decremented by 4 */
 		"movl _columns,%%ecx\n\t"
 		"rep\n\t"
-		"stosw"
-		::"a" (0x0720),
-		"c" ((bottom-top-1)*columns>>1),
-		"D" (origin+(columns<<1)*bottom-4),
-		"S" (origin+(columns<<1)*(bottom-1)-4)
-		:"ax","cx","di","si");
+		"stosw\n\t"
+		"cld"
+		:"+c" ((int){(bottom-top-1)*columns>>1}),
+		"+D" ((long){origin+(columns<<1)*bottom-4}),
+		"+S" ((long){origin+(columns<<1)*(bottom-1)-4})
+		:"a" (0x0720)
+		:"memory");
 }
 
 static void lf(void)
@@ -163,8 +164,8 @@ static void del(void)
 
 static void csi_J(int par)
 {
-	long count __asm__("cx");
-	long start __asm__("di");
+	long count;
+	long start;
 
 	switch (par) {
 		case 0:	/* erase from cursor to end of display */
@@ -185,15 +186,16 @@ static void csi_J(int par)
 	__asm__("cld\n\t"
 		"rep\n\t"
 		"stosw\n\t"
-		::"c" (count),
-		"D" (start),"a" (0x0720)
-		:"cx","di");
+		:"+c" ((int){count}),
+		"+D" ((long){start})
+		:"a" (0x0720)
+		:"memory");
 }
 
 static void csi_K(int par)
 {
-	long count __asm__("cx");
-	long start __asm__("di");
+	long count;
+	long start;
 
 	switch (par) {
 		case 0:	/* erase from cursor to end of line */
@@ -216,9 +218,11 @@ static void csi_K(int par)
 	__asm__("cld\n\t"
 		"rep\n\t"
 		"stosw\n\t"
-		::"c" (count),
-		"D" (start),"a" (0x0720)
-		:"cx","di");
+		:"+c" ((int){count}),
+		"+D" ((long){start})
+		:"a" (0x0720)
+		:"memory");
+
 }
 
 void csi_m(void)
@@ -387,8 +391,8 @@ void con_write(struct tty_struct * tty)
 					}
 					__asm__("movb _attr,%%ah\n\t"
 						"movw %%ax,%1\n\t"
-						::"a" (c),"m" (*(short *)pos)
-						:"ax");
+						:"+a" ((int){c}), "=m" (*(short *)pos));
+
 					pos += 2;
 					x++;
 				} else if (c==27)

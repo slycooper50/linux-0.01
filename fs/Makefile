@@ -9,13 +9,15 @@ CPP	=$(CC) -E -nostdinc -I../include
 
 AS	= as --32
 LD	= ld
-LDFLAGS	= -m elf_i386 --allow-multiple-definition -Ttext 0 -e startup_32
+LDFLAGS	= -m elf_i386 
 CC	= gcc
 CFLAGS	= -m32 -march=i386\
 	  -std=gnu89 -ffreestanding\
 	  -nostdinc -fno-pic -fno-pie\
 	  -fno-stack-protector -fno-builtin\
-	  -fcommon -fomit-frame-pointer -O
+	  -fcommon -fomit-frame-pointer -O\
+	  -fleading-underscore\
+	  -I../include
 
 .c.s:
 	$(CC) $(CFLAGS) \
@@ -31,7 +33,7 @@ OBJS=	open.o read_write.o inode.o file_table.o buffer.o super.o \
 	bitmap.o fcntl.o ioctl.o tty_ioctl.o truncate.o
 
 fs.o: $(OBJS)
-	$(LD) -r -o fs.o $(OBJS)
+	$(LD) $(LDFLAGS) -r -o fs.o $(OBJS)
 
 clean:
 	rm -f core *.o *.a tmp_make

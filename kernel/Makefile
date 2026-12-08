@@ -17,13 +17,14 @@ CPP	=$(CC) -E -nostdinc -I../include
 
 AS	= as --32
 LD	= ld
-LDFLAGS	= -m elf_i386 --allow-multiple-definition -Ttext 0 -e startup_32
+LDFLAGS	= -m elf_i386 
 CC	= gcc
 CFLAGS	= -m32 -march=i386\
 	  -std=gnu89 -ffreestanding\
 	  -nostdinc -fno-pic -fno-pie\
 	  -fno-stack-protector -fno-builtin\
 	  -fcommon -fomit-frame-pointer -O\
+	  -fleading-underscore\
 	  -I../include
 
 .c.s:
@@ -41,7 +42,7 @@ OBJS  = sched.o system_call.o traps.o asm.o fork.o \
 	mktime.o
 
 kernel.o: $(OBJS)
-	$(LD) -r -o kernel.o $(OBJS)
+	$(LD) $(LDFLAGS) -r -o kernel.o $(OBJS)
 	sync
 
 clean:

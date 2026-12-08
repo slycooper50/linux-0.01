@@ -58,12 +58,15 @@ static int match(int len,const char * name,struct dir_entry * de)
 		return 0;
 	if (len < NAME_LEN && de->name[len])
 		return 0;
-	__asm__("cld\n\t"
-		"fs ; repe ; cmpsb\n\t"
-		"setz %%al"
-		:"=a" (same)
-		:"0" (0),"S" ((long) name),"D" ((long) de->name),"c" (len)
-		:"cx","di","si");
+		__asm__("cld\n\t"
+			"fs ; repe ; cmpsb\n\t"
+			"setz %%al"
+			: "=a" (same),
+			  "+S" ((const void *){name}),
+			  "+D" ((const void *){de->name}),
+			  "+c" ((int){len})
+			: "0" (0)
+			: "memory");
 	return same;
 }
 

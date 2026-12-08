@@ -6,7 +6,7 @@
 # unless it's something special (ie not a .c file).
 #
 
-AR	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubin/ar
+#AR	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubin/ar
 #AS	=/home/slycooper/Desktop/Github/lnx/gas-1.38/installation/gas
 #LD	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubin/ld
 #GCCLIB	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/lib/gcc-
@@ -15,15 +15,18 @@ AR	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubi
 #	-finline-functions -nostdinc -I../include
 CPP	=$(CC) -E -nostdinc -I../include
 
+AR = ar
 AS	= as --32
 LD	= ld
-LDFLAGS	= -m elf_i386 --allow-multiple-definition -Ttext 0 -e startup_32
+LDFLAGS	= -m elf_i386 
 CC	= gcc
 CFLAGS	= -m32 -march=i386\
 	  -std=gnu89 -ffreestanding\
 	  -nostdinc -fno-pic -fno-pie\
 	  -fno-stack-protector -fno-builtin\
-	  -fcommon -O\
+	  -fcommon -fomit-frame-pointer -O\
+	  -fleading-underscore\
+	  -I../include
 
 .c.s:
 	$(CC) $(CFLAGS) \

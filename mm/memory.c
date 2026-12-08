@@ -26,8 +26,7 @@ __asm__("movl %%eax,%%cr3"::"a" (0))
 #endif
 
 #define copy_page(from,to) \
-__asm__("cld ; rep ; movsl"::"S" (from),"D" (to),"c" (1024):"cx","di","si")
-
+__asm__("cld ; rep ; movsl":"+S" ((unsigned long){from}),"+D" ((unsigned long){to}),"+c" ((int){1024})::"memory")
 static unsigned short mem_map [ PAGING_PAGES ] = {0,};
 
 /*
@@ -43,16 +42,18 @@ __asm__("std ; repne ; scasw\n\t"
 	"movw $1,2(%%edi)\n\t"
 	"sall $12,%%ecx\n\t"
 	"movl %%ecx,%%edx\n\t"
-	"addl %2,%%edx\n\t"
+	"addl %4,%%edx\n\t"
 	"movl $1024,%%ecx\n\t"
 	"leal 4092(%%edx),%%edi\n\t"
 	"rep ; stosl\n\t"
 	"movl %%edx,%%eax\n"
-	"1:"
-	:"=a" (__res)
-	:"0" (0),"i" (LOW_MEM),"c" (PAGING_PAGES),
-	"D" (mem_map+PAGING_PAGES-1)
-	:"di","cx","dx");
+	"1:\n\t"
+	"cld"
+	:"=a" (__res),
+	"+c" ((int){PAGING_PAGES}),
+	"+D" ((void *){mem_map+PAGING_PAGES-1})
+	:"0" (0), "i" (LOW_MEM)
+	:"dx", "memory");
 return __res;
 }
 
