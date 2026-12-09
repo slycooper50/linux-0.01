@@ -322,8 +322,12 @@ msg1:
 	.byte 13,10,13,10
 
 .text
+org 510
+boot_flag:
+	.word 0xAA55
 endtext:
 .data
 enddata:
 .bss
 endbss:
+

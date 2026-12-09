@@ -15,7 +15,7 @@ AR	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubi
 #	-finline-functions -nostdinc -I../include
 CPP	=$(CC) -E -nostdinc -I../include
 
-AS	= as --32
+AS	= as --32 -g
 LD	= ld
 LDFLAGS	= -m elf_i386 
 CC	= gcc
@@ -25,6 +25,7 @@ CFLAGS	= -m32 -march=i386\
 	  -fno-stack-protector -fno-builtin\
 	  -fcommon -fomit-frame-pointer -O\
 	  -fleading-underscore\
+	  -g\
 	  -I../include
 
 .c.s:

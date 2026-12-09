@@ -6,14 +6,14 @@
 
 AS86	=/home/slycooper/Desktop/Github/lnx/dev86/installation/bin/as86 -a -0 
 CC86	=/home/slycooper/Desktop/Github/lnx/dev86/installation/bin/bcc -0
-LD86	=/home/slycooper/Desktop/Github/lnx/dev86/installation/bin/ld86 -s -0
+LD86	=/home/slycooper/Desktop/Github/lnx/dev86/installation/bin/ld86 -s -d -0
 
 #AS	=/home/slycooper/Desktop/Github/lnx/gas-1.38/installation/gas
 #LD	=/home/slycooper/Desktop/Github/lnx/binutils-1.9/installation/usr/local/gnubin/ld
 #LDFLAGS	=-M
 #GCCLIB	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/lib/gcc-
 #CC	=/home/slycooper/Desktop/Github/lnx/gcc-1.42/installation/usr/local/bin/gcc -B$(GCCLIB)
-AS	= as --32
+AS	= as --32 -g
 LD	= ld
 LDFLAGS	= -m elf_i386 -Ttext 0 -e startup_32
 CC	= gcc
@@ -22,6 +22,7 @@ CFLAGS	= -m32 -march=i386\
 	  -nostdinc -fno-pic -fno-pie\
 	  -fno-stack-protector -fno-builtin\
 	  -fleading-underscore\
+	  -g\
 	  -fcommon -fomit-frame-pointer -O
 
 CPP	=$(CC) -E -nostdinc -Iinclude
@@ -42,7 +43,8 @@ LIBS	=lib/lib.a
 all:	Image
 
 Image: boot/boot tools/system tools/build
-	tools/build boot/boot tools/system > Image
+	cat boot/boot tools/system.bin > Image
+	#tools/build boot/boot tools/system > Image
 	truncate -s 1440K Image 
 	sync
 
@@ -57,7 +59,8 @@ tools/system:	boot/head.o init/main.o \
 	$(LD) $(LDFLAGS) boot/head.o init/main.o \
 	$(ARCHIVES) \
 	$(LIBS) \
-	-o tools/system > System.map
+	-o tools/system 
+	objcopy -O binary -j .text -j .rodata -j .data -S tools/system tools/system.bin
 
 kernel/kernel.o:
 	(cd kernel; make)
@@ -72,7 +75,7 @@ lib/lib.a:
 	(cd lib; make)
 
 boot/boot:	boot/boot.s tools/system
-	(echo -n "SYSSIZE=[";stat -c %s tools/system \
+	(echo -n "SYSSIZE=[";stat -c %s tools/system.bin \
 		 | tr -d '\012';  echo "+15]/16") > tmp.s
 	sed -e 's/|/!/g' -e '/\/\*/,/\*\//d' boot/boot.s >> tmp.s
 	$(AS86) -o boot/boot.o tmp.s
