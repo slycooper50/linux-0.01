@@ -129,20 +129,17 @@ int sys_open(const char * filename,int flag,int mode)
 		if (!current->filp[fd])
 			break;
 	if (fd>=NR_OPEN){
-		printk("return from line %d\n", __LINE__);
 		return -EINVAL;}
 	current->close_on_exec &= ~(1<<fd);
 	f=0+file_table;
 	for (i=0 ; i<NR_FILE ; i++,f++)
 		if (!f->f_count) break;
 	if (i>=NR_FILE){
-		printk("return from line %d\n", __LINE__);
 		return -EINVAL;}
 	(current->filp[fd]=f)->f_count++;
 	if ((i=open_namei(filename,flag,mode,&inode))<0) {
 		current->filp[fd]=NULL;
 		f->f_count=0;
-		printk("return from line %d\n", __LINE__);
 		return i;
 	}
 /* ttys are somewhat special (ttyxx major==4, tty major==5) */
@@ -157,16 +154,13 @@ int sys_open(const char * filename,int flag,int mode)
 				iput(inode);
 				current->filp[fd]=NULL;
 				f->f_count=0;
-				printk("return from line %d\n", __LINE__);
 				return -EPERM;
 			}
-	printk("made it to line %d\n", __LINE__);
 	f->f_mode = inode->i_mode;
 	f->f_flags = flag;
 	f->f_count = 1;
 	f->f_inode = inode;
 	f->f_pos = 0;
-	printk("return from line %d\n", __LINE__);
 	return (fd);
 }
 

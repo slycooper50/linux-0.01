@@ -66,10 +66,10 @@ static void rw_abs_hd(int rw,unsigned int nr,unsigned int sec,unsigned int head,
 void hd_init(void);
 
 #define port_read(port,buf,nr) \
-__asm__("cld;rep;insw":"+D" ((void *){(buf)}), "+c" ((int){(nr)}):"d" (port):"memory")
+__asm__ __volatile__("cld;rep;insw":"+D" ((void *){(buf)}), "+c" ((int){(nr)}):"d" (port):"memory")
 
 #define port_write(port,buf,nr) \
-__asm__("cld;rep;outsw":"+S" ((const void *){(buf)}), "+c" ((int){(nr)}):"d" (port):"memory")
+__asm__ __volatile__("cld;rep;outsw":"+S" ((const void *){(buf)}), "+c" ((int){(nr)}):"d" (port):"memory")
 
 extern void hd_interrupt(void);
 
@@ -407,7 +407,7 @@ void hd_init(void)
 		hd[i*5].nr_sects = hd_info[i].head*
 				hd_info[i].sect*hd_info[i].cyl;
 	}
-	set_trap_gate(0x2E,&hd_interrupt);
+	set_intr_gate(0x2E,&hd_interrupt);
 	outb_p(inb_p(0x21)&0xfb,0x21);
 	outb(inb_p(0xA1)&0xbf,0xA1);
 }
